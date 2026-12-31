@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents that maintain this repository or integrate with [Webcentive](https://www.webcentive.com/). This repository contains only documentation, three Agent Skills, and a plugin manifest. It has no build step and no runtime dependencies.
+Instructions for AI coding agents that maintain this repository or integrate with [Webcentive](https://www.webcentive.com/). This repository contains only documentation, four Agent Skills, and a plugin manifest. It has no build step and no runtime dependencies.
 
 ## Repository layout
 
@@ -21,6 +21,7 @@ Use `https://www.webcentive.com` as the base URL. No API key, account, or OAuth 
 | REST | `GET https://www.webcentive.com/api/v1/categories` | List categories that have Today News feeds. |
 | REST | `GET https://www.webcentive.com/api/v1/news?cat=<slug>` | Read the Today News feed for one category. |
 | MCP status | `GET https://www.webcentive.com/cgi-bin/mcp/status.cgi` | Check whether the MCP server is available. |
+| REST | `GET https://www.webcentive.com/api/v1/whoami` | See what the server received about your own request, as JSON. |
 
 The REST API supports `GET` and `HEAD` (and `OPTIONS` for CORS). MCP receives read-only tool calls as `POST` requests. The REST contract is [openapi.json](https://www.webcentive.com/openapi.json); see also the [API documentation](https://www.webcentive.com/docs/).
 
@@ -41,7 +42,7 @@ curl -s https://www.webcentive.com/cgi-bin/mcp/mcp.cgi \
 | `search_directory` | `query` (required, 2–100 characters), `limit` (optional, 1–25, default 10) | `results` with `name`, `url`, optional `note`, `category`, `category_url`, and optional `also_on` entries for other categories. |
 | `site_lookup` | `domain` (required, 3–253 characters) | `domain`, `listed`, `listings`, and `lookups` (`whois`, `history`, `safety`, `sitesearch`). |
 | `tiktok_recent` | `limit` (optional, 1–50, default 10) | Recent TikTok Live suggestions with `username`, `live_link`, and `time_et` (US Eastern Time). |
-| `my_request_info` | None | Diagnostic details the server received about the caller's request, including IP address and user agent. Do not publish this output. |
+| `my_request_info` | None | Diagnostic details the server received about the caller's request: `remote_ip`, `user_agent`, `accept_language`, `referer`, `protocol`, `https`, `accept`, `accept_encoding`, `method`, and `server_time`. Do not publish this output. |
 
 Tools do not accept arguments beyond those listed. Read tool results from `result.structuredContent`, or from `result.content` text, and check both top-level JSON-RPC `error` and `result.isError`.
 

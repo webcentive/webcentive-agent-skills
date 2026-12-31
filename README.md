@@ -23,6 +23,7 @@ Clients that support [Agent Plugins](https://agent-plugins.org/specification) ca
 | [`webcentive-directory-search`](skills/webcentive-directory-search/SKILL.md) | Find recommended websites on a topic and browse directory categories. |
 | [`webcentive-site-lookup`](skills/webcentive-site-lookup/SKILL.md) | See where Webcentive lists a domain and get WHOIS, Wayback Machine, Google Safe Browsing, and site search links. |
 | [`webcentive-api-and-mcp`](skills/webcentive-api-and-mcp/SKILL.md) | Build an integration with the MCP server, the REST API, or Webcentive's Markdown pages. |
+| [`webcentive-request-info`](skills/webcentive-request-info/SKILL.md) | See what a web server receives from you: IP address, user agent, headers, protocol, and HTTPS. |
 
 See [AGENTS.md](AGENTS.md) for a single reference for AI coding agents.
 
@@ -44,9 +45,10 @@ claude mcp add --transport http webcentive https://www.webcentive.com/cgi-bin/mc
 ```bash
 curl -s 'https://www.webcentive.com/api/v1/categories?limit=2'
 curl -s 'https://www.webcentive.com/api/v1/news?cat=firewalls'
+curl -s 'https://www.webcentive.com/api/v1/whoami'
 ```
 
-`GET /api/v1/categories` lists categories that have a Today News feed, with optional `limit` and `cursor` pagination. `GET /api/v1/news?cat=<slug>` returns the news feed for one of those categories. To browse the full web directory, use the MCP `list_categories` tool. The full contract is in [openapi.json](https://www.webcentive.com/openapi.json), and the [API documentation](https://www.webcentive.com/docs/) describes errors and rate limits.
+`GET /api/v1/categories` lists categories that have a Today News feed, with optional `limit` and `cursor` pagination. `GET /api/v1/news?cat=<slug>` returns the news feed for one of those categories. `GET /api/v1/whoami` returns what the server sees about your own request (IP address, user agent, headers, protocol, HTTPS, and server time) as JSON. To browse the full web directory, use the MCP `list_categories` tool. The full contract is in [openapi.json](https://www.webcentive.com/openapi.json), and the [API documentation](https://www.webcentive.com/docs/) describes errors and rate limits.
 
 ## Markdown and other static resources
 
