@@ -32,7 +32,7 @@ See [AGENTS.md](AGENTS.md) for a single reference for AI coding agents.
 - **Registry name:** `com.webcentive/mcp` in the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.webcentive)
 - **Endpoint:** `https://www.webcentive.com/cgi-bin/mcp/mcp.cgi`
 - **Transport:** Streamable HTTP, stateless, no authentication
-- **Tools:** `list_categories`, `search_directory`, `site_lookup`, `tiktok_recent`, `my_request_info` (all read-only)
+- **Tools:** `list_categories`, `search_directory`, `site_lookup`, `tiktok_recent`, `my_request_info`, `find_official_x`, `robots_check` (all read-only)
 
 Connect from Claude Code:
 
@@ -62,7 +62,7 @@ Many directory pages have a lightweight Markdown version. `llms.txt` is the star
 
 ## Responsible use
 
-Cache responses and avoid crawling the whole site. See [robots.txt](https://www.webcentive.com/robots.txt) before fetching multiple pages. The documented limits are about 60 requests per minute for MCP and news, and 120 per minute for the categories API, per client IP.
+Cache responses and avoid crawling the whole site. See [robots.txt](https://www.webcentive.com/robots.txt) before fetching multiple pages. The documented limits are about 60 requests per minute for MCP and news, and 120 per minute for the categories API, per client IP. The MCP `robots_check` tool is limited to 20 calls per 10 minutes per client IP.
 
 ## License
 

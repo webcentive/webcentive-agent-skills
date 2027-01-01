@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "webcentive-agent-skills",
   "displayName": "Webcentive Agent Skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Search and browse the Webcentive web directory, look up websites, see what a server receives from you, and integrate with Webcentive's free, read-only MCP server and REST API.",
   "author": {
     "name": "Webcentive",

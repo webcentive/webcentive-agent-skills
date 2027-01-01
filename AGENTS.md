@@ -17,7 +17,7 @@ Use `https://www.webcentive.com` as the base URL. No API key, account, or OAuth 
 
 | Interface | Endpoint | Purpose |
 | --- | --- | --- |
-| MCP | `POST https://www.webcentive.com/cgi-bin/mcp/mcp.cgi` | Search the directory, list its categories, and look up domains. |
+| MCP | `POST https://www.webcentive.com/cgi-bin/mcp/mcp.cgi` | Search the directory, list its categories, look up domains and their official X accounts, and check robots.txt rules. |
 | REST | `GET https://www.webcentive.com/api/v1/categories` | List categories that have Today News feeds. |
 | REST | `GET https://www.webcentive.com/api/v1/news?cat=<slug>` | Read the Today News feed for one category. |
 | MCP status | `GET https://www.webcentive.com/cgi-bin/mcp/status.cgi` | Check whether the MCP server is available. |
@@ -43,6 +43,8 @@ curl -s https://www.webcentive.com/cgi-bin/mcp/mcp.cgi \
 | `site_lookup` | `domain` (required, 3–253 characters) | `domain`, `listed`, `listings`, and `lookups` (`whois`, `history`, `safety`, `sitesearch`). |
 | `tiktok_recent` | `limit` (optional, 1–50, default 10) | Recent TikTok Live suggestions with `username`, `live_link`, and `time_et` (US Eastern Time). |
 | `my_request_info` | None | Diagnostic details the server received about the caller's request: `remote_ip`, `user_agent`, `accept_language`, `referer`, `protocol`, `https`, `accept`, `accept_encoding`, `method`, and `server_time`. Do not publish this output. |
+| `find_official_x` | `domain` (required, 3–253 characters; scheme, `www`, and path are stripped) | `domain`, `listed`, `status` (`verified`, `none_found`, or `not_listed`), `x_accounts` (entries with `handle` and `url`), and `categories` (entries with `name` and `url`). Reads only Webcentive's own X Check data and makes no outbound requests. |
+| `robots_check` | `domain` (required, public domain, 3–253 characters, no IP addresses or ports), `bot` (required, 1–60 characters, letters `A-Z` and `a-z`, digits, `_`, `.`, and `-`), `path` (optional, 1–200 characters, default `/`, must start with `/`) | `domain`, `bot`, `path`, `robots_url`, `status`, `allowed` (`true`, `false`, or `"unknown"`), `matched_group`, `matched_rule`, `crawl_delay`, `content_signals`, and `cached`. Fetches the site's robots.txt and evaluates it per RFC 9309; fetched files are cached for 1 hour. |
 
 Tools do not accept arguments beyond those listed. Read tool results from `result.structuredContent`, or from `result.content` text, and check both top-level JSON-RPC `error` and `result.isError`.
 
@@ -87,7 +89,7 @@ You can also request the original page with `Accept: text/markdown`. Some AI use
 
 - Prefer static Markdown, `llms.txt`, and other static files when they answer the question.
 - Cache category lists and pages, and fetch only what the task needs. Do not run parallel bursts or immediate retry loops.
-- Documented limits per client IP: about 60 requests per 60 seconds for MCP and news, and 120 per 60 seconds for `/api/v1/categories`.
+- Documented limits per client IP: about 60 requests per 60 seconds for MCP and news, and 120 per 60 seconds for `/api/v1/categories`. The MCP `robots_check` tool has an additional limit of 20 calls per 10 minutes per client IP and refuses IP addresses and private addresses.
 - Watch the `RateLimit` and `RateLimit-Policy` response headers. On HTTP 429, wait for the number of seconds given by `Retry-After` before retrying.
 - Before crawling, follow [robots.txt](https://www.webcentive.com/robots.txt). It sets `Crawl-delay: 10` for general crawlers and disallows `/twiki/`, `/private/`, and `/cgi-bin/`. Its content signals are `search=yes, ai-input=yes, ai-train=no`. Use the documented MCP endpoint only for individual tool calls; do not crawl `/cgi-bin/`.
 

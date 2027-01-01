@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires internet access. Examples use curl or Python 3 with no third-party packages.
 metadata:
   author: Webcentive
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Integrate with the Webcentive API and MCP server
@@ -14,7 +14,7 @@ All interfaces below are public and read-only. Do not add API keys, login flows,
 
 Choose an interface:
 
-- **MCP** for keyword searches across Webcentive's directory, the full directory category list, or domain lookups.
+- **MCP** for keyword searches across Webcentive's directory, the full directory category list, domain lookups, official X accounts, or robots.txt checks.
 - **REST** for structured lists of Today News categories and their news feeds.
 - **Static Markdown and llms.txt** for reading pages and discovering content with the least processing.
 
@@ -64,6 +64,8 @@ Standard MCP clients should complete initialization by sending the `notification
 | `site_lookup` | `domain`: required string, 3–253 characters, for example `epa.gov` |
 | `tiktok_recent` | `limit`: optional integer, 1–50, default 10; returns times in US Eastern Time |
 | `my_request_info` | None (`{}`); diagnostic output includes the caller's IP address, so do not log or publish it unnecessarily |
+| `find_official_x` | `domain`: required string, 3–253 characters, for example `bobvila.com`; scheme, `www`, and path are stripped. Returns the official X accounts from Webcentive's X Check data without contacting the domain |
+| `robots_check` | `domain`: required string, public domain, 3–253 characters, no IP addresses or ports; `bot`: required string, 1–60 characters matching `^[A-Za-z0-9._-]{1,60}$`, for example `GPTBot`; `path`: optional string, 1–200 characters, must start with `/`, default `/` |
 
 No tool accepts additional arguments. Use `tools/list` when generating client code so it matches the live schema.
 
@@ -75,6 +77,26 @@ curl -s https://www.webcentive.com/cgi-bin/mcp/mcp.cgi \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_directory","arguments":{"query":"rain barrels","limit":5}}}'
 ```
+
+Find the official X account for a domain:
+
+```bash
+curl -s https://www.webcentive.com/cgi-bin/mcp/mcp.cgi \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"find_official_x","arguments":{"domain":"bobvila.com"}}}'
+```
+
+Check whether a site's robots.txt allows a bot:
+
+```bash
+curl -s https://www.webcentive.com/cgi-bin/mcp/mcp.cgi \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"robots_check","arguments":{"domain":"webcentive.com","bot":"GPTBot","path":"/"}}}'
+```
+
+This returns `allowed: true`. The same call with `PetalBot` returns `allowed: false` and `matched_rule: "Disallow: /"`.
 
 The live server returns JSON responses. A general Streamable HTTP client should also be able to handle `text/event-stream`. Check the HTTP status, any top-level `error`, and `result.isError` (an MCP error can arrive with HTTP 200). Then read `result.structuredContent`, falling back to `result.content` text.
 
@@ -224,7 +246,7 @@ curl -s https://www.webcentive.com/entertainment.html.md
 ## Respect rate limits
 
 - Prefer static files and cache results in your application.
-- Per client IP, the documented limits are about 60 requests per 60 seconds for MCP and news, and about 120 per 60 seconds for `/api/v1/categories`.
+- Per client IP, the documented limits are about 60 requests per 60 seconds for MCP and news, and about 120 per 60 seconds for `/api/v1/categories`. The MCP `robots_check` tool is limited to 20 calls per 10 minutes per client IP; fetched robots.txt files are cached for 1 hour.
 - Read `RateLimit` and `RateLimit-Policy` headers when present. Slow down as `remaining` approaches zero.
 - On HTTP 429, honor `Retry-After` and cap the number of retries.
 - For crawlers, follow [https://www.webcentive.com/robots.txt](https://www.webcentive.com/robots.txt): general crawlers have `Crawl-delay: 10`, and `/twiki/`, `/private/`, and `/cgi-bin/` are disallowed. The content signals are `search=yes, ai-input=yes, ai-train=no`. Use the published MCP endpoint for individual requests only.
